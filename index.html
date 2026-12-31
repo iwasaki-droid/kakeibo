@@ -115,81 +115,160 @@ dialog::backdrop{background:rgba(10,15,30,.5)}
 .foot{text-align:center;padding:18px 0 8px}
 .foot button{border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline}
 
-/* ===== 宇宙ものテーマ（かぶせ型。この塊を消せば元の見た目に戻る） ===== */
+/* ===== 宇宙ものテーマ v2（4モール分析AIの司令デッキに合わせる。この塊を消せば元の見た目に戻る） ===== */
 :root:root{
-  --bg:#05070c; --card:#0b1018; --ink:#e6edf5; --sub:#8fa3b5; --line:rgba(110,231,255,.2);
-  --accent:#ffe11f; --accent-soft:rgba(255,225,31,.1); --up:#ff5a4a; --down:#5fe3a1; --bar:#27485a;
-  --cyan:#6ee7ff; --cut:12px; --num:"Orbitron","Sora",sans-serif; color-scheme:dark;
+  --bg:#070b10; --card:#10171f; --ink:#dfe4e8; --sub:#a3aeb7; --line:#394651;
+  --accent:#ffc466; --accent-2:#ffda94; --accent-soft:rgba(255,196,102,.12); --up:#ff806d; --down:#79c98f; --bar:#3d4c5a;
+  --cyan:#a3ddff; --saber:#4fb3ff; --cut:8px; --num:"Orbitron","DIN Alternate","Sora",sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,"Hiragino Kaku Gothic ProN",monospace; color-scheme:dark;
 }
-body{background:#05070c;min-height:100vh}
+body[data-side="light"]{--saber:#5fe38a}
+body[data-side="dark"]{--saber:#ff3b30}
+body{background:#06090d;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
   radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 71% 9%,#cfe9ff 50%,transparent 51%),
   radial-gradient(1.5px 1.5px at 38% 63%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 86% 47%,#ffe9a8 50%,transparent 51%),
   radial-gradient(1px 1px at 23% 84%,#cfe9ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 31%,#fff 50%,transparent 51%),
   radial-gradient(1px 1px at 93% 78%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 5% 52%,#fff 50%,transparent 51%),
-  radial-gradient(60% 40% at 80% 0%,rgba(110,231,255,.09),transparent 70%),radial-gradient(50% 35% at 0% 100%,rgba(255,225,31,.06),transparent 70%),#05070c;
-  background-size:420px 420px,380px 380px,460px 460px,400px 400px,350px 350px,500px 500px,440px 440px,390px 390px,100% 100%,100% 100%,100% 100%}
-body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
-.top h1{font-family:var(--num);color:var(--accent);letter-spacing:.14em;font-size:15px;line-height:1.2;text-shadow:0 0 12px rgba(255,225,31,.45)}
-.top h1 small{display:block;font-size:9px;color:var(--cyan);letter-spacing:.3em;font-weight:500;text-shadow:none}
-.monthnav button{color:var(--cyan);border-radius:4px}
-.monthnav .ym{font-family:var(--num);letter-spacing:.04em}
-.card{border-radius:0;background:linear-gradient(180deg,rgba(110,231,255,.05),transparent 40%),var(--card);
-  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));position:relative}
-.card::before{content:"";position:absolute;left:0;top:0;width:34px;height:2px;background:var(--accent);transform:translate(var(--cut),0)}
-.card h2,.total .label{letter-spacing:.12em;color:var(--cyan)}
-.total .big{color:var(--accent);text-shadow:0 0 18px rgba(255,225,31,.35)}
-.cmp > div{border-radius:2px;background:rgba(110,231,255,.04)}
-.track{background:rgba(110,231,255,.08);border-radius:0}.track i{border-radius:0;box-shadow:0 0 8px currentColor}
+  radial-gradient(60% 40% at 80% 0%,rgba(163,221,255,.08),transparent 70%),radial-gradient(50% 35% at 0% 100%,rgba(255,196,102,.05),transparent 70%),#06090d;
+  background-size:420px 420px,380px 380px,460px 460px,400px 400px,350px 350px,500px 500px,440px 440px,390px 390px,100% 100%,100% 100%,100% 100%;opacity:.8}
+body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+.wrap{padding-top:0;padding-bottom:128px}
+
+/* 上の帯: 紋章＋題字、右に今月の案内役 */
+.deck{background:linear-gradient(#151d24,#0e1319);border-bottom:1px solid #46515a;margin:0 -16px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.emblem{width:44px;height:44px;flex:none;background:#0a1016;border:1px solid #33404b;border-radius:9px;display:grid;place-items:center}
+.emblem svg{width:34px;height:34px}
+.brand strong{display:block;font-family:var(--mono);font-size:14px;letter-spacing:.14em;color:#ffda8e;line-height:1.25;white-space:nowrap}
+.brand span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--sub);white-space:nowrap}
+.crew{width:74px;height:46px;flex:none;border:1px solid #354655;border-radius:8px;overflow:hidden;
+  background:radial-gradient(ellipse at center,#1b476385,transparent 72%),repeating-linear-gradient(#72cfff0a 0 1px,transparent 1px 4px),#080f16;box-shadow:inset 0 0 12px #000}
+.crew svg{width:74px;height:74px;margin-top:-9px}
+.subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px;padding:8px 16px;border-bottom:1px solid #2a343d;background:#0b1016}
+.crumb{font-weight:700;font-size:13px;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
+.crumb i{font-style:normal;color:var(--sub);margin:0 .5em}
+.monthnav{gap:0;border:1px solid #4b5760;background:#080c10}
+.monthnav button{width:42px;height:38px;border-radius:0;color:var(--accent-2);background:linear-gradient(#212b34,#121920);font-size:20px;line-height:1}
+.monthnav button:hover{background:linear-gradient(#2a3640,#172029)}
+.monthnav .ym{font-family:var(--num);letter-spacing:.04em;font-size:15px;min-width:112px;color:#fff5dc}
+
+/* ライトセイバーの仕切り: 先月以下なら緑、多ければ赤、くらべる先が無ければ青 */
+.saber{display:flex;align-items:center;height:14px;margin:2px 0 -2px}
+.saber .hilt{flex:none;width:58px;height:10px;border-radius:2px 1px 1px 2px;position:relative;
+  background:linear-gradient(90deg,#2a323b 0 6px,#aab6c2 6px 9px,#56626e 9px 13px,#161b21 13px 30px,#56626e 30px 33px,#c9d3dc 33px 36px,#7b8894 36px 50px,#e4ebf1 50px 54px,#56626e 54px);
+  box-shadow:inset 0 2px #ffffff40,inset 0 -3px #00000073}
+.saber .hilt::after{content:"";position:absolute;left:17px;top:-2px;width:8px;height:4px;background:#c2392f;border-radius:1px}
+.saber .blade{flex:1;height:4px;border-radius:0 4px 4px 0;background:linear-gradient(#fff,#fff) center/100% 34% no-repeat,var(--saber);
+  box-shadow:0 0 6px var(--saber),0 0 14px var(--saber),0 0 28px color-mix(in srgb,var(--saber) 55%,transparent);transform-origin:left center}
+
+/* パネル */
+.card{border-radius:0;border:1px solid var(--line);background:linear-gradient(155deg,#1b252e,#10171f 65%);box-shadow:inset 0 1px #ffffff0d,inset 0 -3px #070a0e99;position:relative;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.card::after{content:"";position:absolute;top:12px;right:13px;width:23px;height:5px;background:repeating-linear-gradient(115deg,#61707a 0 3px,transparent 3px 5px);pointer-events:none}
+.card h2{letter-spacing:.1em;color:var(--ink);font-size:13px;padding-right:34px;justify-content:flex-start;gap:8px}
+.card h2::before{content:"";width:7px;height:7px;background:#91ceef;box-shadow:0 0 5px #78cbff77;flex:none;align-self:center}
+.card h2 span{margin-left:auto;color:var(--sub)}
+.total{--cut:10px;border-color:#50606d;padding:20px 18px 16px;box-shadow:inset 0 0 0 4px #080b0f,inset 0 0 0 5px #ffffff21;
+  background:radial-gradient(120% 90% at 100% 0%,#1c3a52aa,transparent 60%),linear-gradient(155deg,#141d26,#0a0f14 70%)}
+.total::after{display:none}
+.total .label{font-family:var(--mono);color:var(--accent);letter-spacing:.2em;font-size:11px;font-weight:700;display:flex;align-items:center;gap:10px}
+.total .label::after{content:"";width:46px;height:1px;background:var(--accent);opacity:.7}
+.total .big{color:#fff5dc;text-shadow:0 2px 7px #000;font-size:44px;font-weight:700;margin:6px 0 14px}
+.total .big small{color:var(--accent)}
+.cmp > div{border-radius:0;border-color:#394651;background:linear-gradient(145deg,#1c2731,#10171e 75%)}
+.track{background:#0a1016;border:1px solid #485763;border-radius:0;height:12px}
+.track i{border-radius:0;background-image:repeating-linear-gradient(90deg,transparent 0 7px,#131b2233 7px 9px)}
 .dot{border-radius:0;transform:rotate(45deg) scale(.8)}
-.chip{border-radius:2px;background:transparent}
-.chip[aria-pressed="true"],.add,.btn.pri{color:#05070c}
-.tabbar{background:rgba(5,7,12,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
-.tabbar .t{border-radius:2px;letter-spacing:.1em}
-.add{border-radius:2px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none;letter-spacing:.06em}
-dialog{border-radius:2px;border:1px solid var(--line);box-shadow:0 0 40px rgba(110,231,255,.18);background:#0b1018}
-dialog::backdrop{background:rgba(2,4,8,.78)}
-.dlg h3{font-family:var(--num);color:var(--accent);letter-spacing:.08em}
-.choice,.row,.btn,.row input:not([type=checkbox]),.row select,.login input{border-radius:2px}
+.chips{gap:5px}
+.chip{border-radius:0;border:1px solid #394651;border-top-color:#4b5760;background:linear-gradient(#212b34,#121920);font-weight:500}
+.chip[aria-pressed="true"],.btn.pri{background:linear-gradient(#ffda94,#efad52);color:#211608;border:1px solid #ffe0a0;box-shadow:inset 0 -2px #a46b2a;font-weight:700}
+.legend i.cur{box-shadow:0 0 6px var(--accent)}
+
+/* すぐ記録の3ボタン */
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 9px;border:1px solid #394651;border-top:2px solid #916736;
+  background:linear-gradient(#212b34,#121920);font-weight:700;font-size:13px;color:var(--ink)}
+.quick button:hover,.quick button:active{border-color:var(--accent);color:var(--accent-2)}
+.quick svg{width:26px;height:26px;color:var(--cyan)}
+
+/* 案内役 */
+.guide{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;padding:10px 14px 10px 8px;border-left:3px solid #8ccfff;background:linear-gradient(105deg,#172a39,#111b24 70%);clip-path:none}
+.guide::after{display:none}
+.guide svg{width:112px;height:112px}
+.guide .who{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--cyan);margin-bottom:3px}
+.guide .say{font-weight:500;line-height:1.6;text-wrap:pretty}
+.guide .say b{color:var(--accent-2)}
+.guide.dark{border-color:#79433e;border-left-color:#ff7963;background:linear-gradient(125deg,#301f20,#16191f 72%)}
+.guide.dark .who,.guide.dark .say b{color:var(--up)}
+
+/* 下の操作盤: 左右に画面切り替え、中央に大きな記録ボタン */
+.tabbar{background:linear-gradient(#10171e,#080c10);border-top:1px solid #916736;padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 22px #000a}
+.tabbar div{grid-template-columns:1fr 1.25fr 1fr;gap:8px;align-items:end}
+.tabbar .t{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid #394651;border-top:2px solid #4b5760;border-radius:0;
+  background:linear-gradient(#212b34,#121920);padding:7px 4px 6px;font-size:12px;letter-spacing:.1em;color:var(--sub);min-height:52px}
+.tabbar .t svg{width:22px;height:22px}
+.tabbar .t[aria-current="page"]{background:linear-gradient(#3b2c1c,#1d1811);border-color:#896643;border-top-color:var(--accent);color:#ffda96}
+.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:66px;margin-top:-14px;padding:6px 8px;border-radius:0;
+  background:linear-gradient(#ffda94,#efad52);color:#211608;border:1px solid #ffe0a0;font-size:14px;letter-spacing:.08em;
+  box-shadow:inset 0 -3px #a46b2a,0 0 0 4px #080c10,0 0 18px #ffc46655;
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%,0 12px)}
+.add b{font-family:var(--num);font-size:24px;line-height:1;font-weight:700}
+
+/* 窓 */
+dialog{border-radius:0;border:1px solid #50606d;background:linear-gradient(155deg,#1b252e,#0d1319 65%);box-shadow:inset 0 0 0 4px #080b0f,inset 0 0 0 5px #ffffff21,0 18px 50px #000c}
+dialog::backdrop{background:rgba(3,6,10,.82)}
+.dlg{padding:22px 20px}
+.dlg h3{font-size:17px;color:#fff5dc;letter-spacing:.06em;display:flex;align-items:center;gap:10px}
+.dlg h3::before{content:"";width:4px;height:18px;background:var(--accent)}
+.choice,.row,.btn,.row input:not([type=checkbox]),.row select,.login input{border-radius:0}
+.choice{border-color:#394651;border-left:3px solid #916736;background:linear-gradient(#212b34,#121920)}
+.choice:hover{border-color:var(--accent)}
 .choice svg{color:var(--cyan)}
+.btn{border-color:#394651;border-top-color:#4b5760;background:linear-gradient(#212b34,#121920)}
+.row{border-color:#394651;background:#0d1319}
+.row input:not([type=checkbox]),.row select,.login input{background:#070b10;border-color:#485763}
+.login .btn.pri{width:100%;padding:13px;font-size:16px;letter-spacing:.2em}
+.login .acts{justify-content:stretch}
+.login .keep{font-size:12px;color:var(--sub);text-align:center}
 .spin{border-top-color:var(--cyan)}
-.toast{background:var(--accent);color:#05070c;border-radius:2px;font-weight:700}
-.banner{border-left:3px solid var(--accent);border-radius:0}
-.legend i.cur{box-shadow:0 0 8px var(--accent)}
-.guide{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;padding:12px 14px}
-.guide svg{width:84px;height:84px}
-.guide .who{font-family:var(--num);font-size:10px;letter-spacing:.2em;color:var(--cyan)}
-.guide.dark .who{color:var(--up)}
-.guide.dark::before{background:var(--up)}
-.guide .say{font-weight:500;line-height:1.55}
-.guide .say b{color:var(--accent)}
-.guide.dark .say b{color:var(--up)}
+.toast{background:linear-gradient(#ffda94,#efad52);color:#211608;border-radius:0;font-weight:700;bottom:116px}
+.banner{border-left:3px solid var(--accent);border-radius:0;background:linear-gradient(105deg,#33281a,#16191f 72%);color:var(--accent-2)}
+.foot button{font-family:var(--mono);letter-spacing:.1em}
 @media (prefers-reduced-motion: no-preference){
-  .guide svg .glow{animation:gl 2.4s ease-in-out infinite}
-  @keyframes gl{50%{opacity:.45}}
+  .guide svg .glow,.crew svg .glow{animation:gl 2.4s ease-in-out infinite}
+  @keyframes gl{50%{opacity:.6}}
+  .saber .blade{animation:ignite .7s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes ignite{from{transform:scaleX(0)}}
 }
+@media (max-width:380px){.brand h1 span{display:none}.total .big{font-size:38px}.guide{grid-template-columns:92px 1fr}.guide svg{width:92px;height:92px}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <h1>家計簿<small>GALACTIC LEDGER</small></h1>
+  <header class="deck">
+    <div class="brand"><span class="emblem"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#ffcd79"><circle cx="20" cy="20" r="18" stroke-width="2" stroke-dasharray="26.27 2"/><circle cx="20" cy="20" r="13.5"/><path d="M20 1v6M20 33v6M1 20h6M33 20h6"/></g><path d="M14.5 12l5.5 8 5.5-8M20 20v9M15 21.5h10M15 25h10" fill="none" stroke="#ffcd79" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h1 style="margin:0;font:inherit"><strong>GALACTIC LEDGER</strong><span>家計簿 COMMAND DECK</span></h1></div>
+    <div class="crew" id="crew" aria-hidden="true"></div>
+  </header>
+  <div class="subbar">
+    <div class="crumb">家計簿<i>/</i><span id="crumb">ホーム</span></div>
     <div class="monthnav">
       <button id="prev" aria-label="前の月">‹</button>
       <div class="ym num" id="ymLabel"></div>
       <button id="next" aria-label="次の月">›</button>
     </div>
   </div>
+  <div class="saber" aria-hidden="true"><i class="hilt"></i><i class="blade"></i></div>
   <div class="banner" id="banner" hidden></div>
   <main id="view"></main>
   <div class="foot"><button id="logout" hidden>ログアウト</button></div>
 </div>
 
 <nav class="tabbar"><div>
-  <button class="t" id="tabHome">ホーム</button>
-  <button class="add" id="addBtn">＋ 記録する</button>
-  <button class="t" id="tabList">明細</button>
+  <button class="t" id="tabHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>ホーム</button>
+  <button class="add" id="addBtn"><b aria-hidden="true">＋</b>記録する</button>
+  <button class="t" id="tabList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="3"/></svg>明細</button>
 </div></nav>
 
 <dialog id="addDlg"><div class="dlg">
@@ -231,7 +310,8 @@ dialog::backdrop{background:rgba(2,4,8,.78)}
   <p id="loginMsg">メールアドレスとパスワードを入れてください。</p>
   <label>メールアドレス<input type="email" id="loginMail" autocomplete="username" required></label>
   <label>パスワード<input type="password" id="loginPass" autocomplete="current-password" minlength="8" required></label>
-  <div class="acts"><button class="btn" type="button" id="loginNew">はじめて使う（登録）</button><button class="btn pri" type="submit" id="loginGo">ログイン</button></div>
+  <div class="acts"><button class="btn pri" type="submit" id="loginGo">ログイン</button></div>
+  <div class="keep">一度ログインすると、このブラウザでは次から自動で開きます。</div>
 </form></dialog>
 
 <input type="file" id="fReceipt" accept="image/jpeg,image/png,image/webp" multiple hidden>
@@ -304,6 +384,7 @@ async function removeItem(it){await writeMonth(it.ym,{[it.id]:{x:1}});}
 function render(){
   const[y,m]=state.ym.split('-').map(Number);
   $('ymLabel').textContent=y+'年'+m+'月';
+  $('crumb').textContent=state.tab==='home'?'ホーム':'明細';
   $('tabHome').toggleAttribute('aria-current',state.tab==='home');
   $('tabList').toggleAttribute('aria-current',state.tab==='list');
   if(state.tab==='home')$('tabHome').setAttribute('aria-current','page');else $('tabList').setAttribute('aria-current','page');
@@ -322,8 +403,8 @@ function cmpBox(label,cur,prev){
 }
 
 /* ---------- 案内役（自作の絵。倹約の老師と浪費卿） ---------- */
-const SAGE='<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="44" fill="#0e1a22" stroke="#6ee7ff" stroke-opacity=".35"/><path class="glow" d="M78 20v62" stroke="#5fe3a1" stroke-width="3" stroke-linecap="round"/><circle class="glow" cx="78" cy="18" r="5" fill="#5fe3a1"/><path d="M20 88c2-22 12-32 28-32s26 10 28 32z" fill="#6b4f32"/><path d="M26 44c0-16 9-27 22-27s22 11 22 27c0 6-3 14-6 18H32c-3-4-6-12-6-18z" fill="#7d5f3d"/><ellipse cx="48" cy="45" rx="15" ry="16" fill="#e9d2b4"/><path d="M33 39q7-6 13-1M50 38q7-5 13 1" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M39 44q3 2 6 0M51 44q3 2 6 0" stroke="#2a2118" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M34 52q14 10 28 0l-3 22q-11 10-22 0z" fill="#f4f6f8"/><path d="M42 55q6 4 12 0" stroke="#b9c1c8" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="70" y="56" width="12" height="7" rx="3" fill="#e9d2b4"/></svg>';
-const LORD='<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="44" fill="#16090b" stroke="#ff5a4a" stroke-opacity=".4"/><path d="M14 90c4-20 16-28 34-28s30 8 34 28z" fill="#1b1f26"/><path d="M30 66l18 10 18-10 6 24H24z" fill="#0b0d11"/><path d="M26 22l8 12M70 22l-8 12" stroke="#2a3038" stroke-width="6" stroke-linecap="round"/><path d="M28 38c0-12 9-20 20-20s20 8 20 20v12l-8 14H36l-8-14z" fill="#1d2129" stroke="#3a424d" stroke-width="1.5"/><path d="M48 18v14" stroke="#3a424d" stroke-width="3"/><path class="glow" d="M32 42h32l-3 6H35z" fill="#ff3b30"/><path d="M40 54h16M42 58h12" stroke="#3a424d" stroke-width="2" stroke-linecap="round"/><circle class="glow" cx="48" cy="78" r="3" fill="#ff3b30"/></svg>';
+const SAGE='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="kgS" cx=".4" cy=".25" r=".85"><stop stop-color="#c9e08f"/><stop offset=".55" stop-color="#8fb268"/><stop offset="1" stop-color="#4c6c46"/></radialGradient><linearGradient id="kgR" x2=".3" y2="1"><stop stop-color="#e9d9b6"/><stop offset=".55" stop-color="#b69668"/><stop offset="1" stop-color="#6f5134"/></linearGradient></defs><ellipse cx="60" cy="113" rx="44" ry="5" fill="#75d7ff" opacity=".14"/><g class="glow"><path d="M99 60L103 8" stroke="#5fe38a" stroke-width="7" stroke-linecap="round" opacity=".5"/><path d="M99 60L103 8" stroke="#eafff0" stroke-width="2.6" stroke-linecap="round"/></g><path d="M26 118Q26 88 46 78L74 78Q94 88 94 118Z" fill="url(#kgR)" stroke="#523622" stroke-width="1.5"/><path d="M50 78L60 96L70 78Q60 84 50 78Z" fill="#f1e6cf" stroke="#523622" stroke-width="1.2"/><path d="M60 96V118" stroke="#6f5134" stroke-width="1.5"/><path d="M40 50Q20 36 3 38Q10 56 38 64Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.5" stroke-linejoin="round"/><path d="M80 50Q100 36 117 38Q110 56 82 64Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 54Q22 44 10 42Q18 54 36 60Z" fill="#c58f7a" opacity=".75"/><path d="M84 54Q98 44 110 42Q102 54 84 60Z" fill="#c58f7a" opacity=".75"/><path d="M36 56Q34 30 60 29Q86 30 84 56Q84 72 60 77Q36 72 36 56Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.5"/><path d="M39 41Q32 37 29 30M42 36Q37 30 36 24M81 41Q88 37 91 30M78 36Q83 30 84 24M52 30Q50 25 46 23M68 30Q70 25 74 23" stroke="#eef2f4" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".9"/><path d="M47 38Q60 34 73 38M49 43Q60 40 71 43M52 47.5Q60 45.5 68 47.5" stroke="#5f8354" stroke-width="1.4" fill="none" stroke-linecap="round"/><ellipse cx="49" cy="56" rx="7.5" ry="5.5" fill="#f1ecd2" stroke="#2c3a26" stroke-width="1.2"/><circle cx="50" cy="56.5" r="3.9" fill="#7c8a2e"/><circle cx="50" cy="56.5" r="1.9" fill="#0d0f0a"/><circle cx="48.6" cy="55" r="1" fill="#fff"/><path d="M41 55Q49 47 57.5 55Q49 52 41 55Z" fill="#7fa25e" stroke="#2c3a26" stroke-width="1"/><ellipse cx="71" cy="56" rx="7.5" ry="5.5" fill="#f1ecd2" stroke="#2c3a26" stroke-width="1.2"/><circle cx="70" cy="56.5" r="3.9" fill="#7c8a2e"/><circle cx="70" cy="56.5" r="1.9" fill="#0d0f0a"/><circle cx="68.6" cy="55" r="1" fill="#fff"/><path d="M62.5 55Q71 47 79 55Q71 52 62.5 55Z" fill="#7fa25e" stroke="#2c3a26" stroke-width="1"/><path d="M43 62.5Q49 65.5 55 62.5M65 62.5Q71 65.5 77 62.5" stroke="#5f8354" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M56.5 62Q60 57 63.5 62Q60 65.5 56.5 62Z" fill="#6f9457" stroke="#3d5638" stroke-width="1"/><path d="M52 69.5Q60 72.5 68 69.5" stroke="#34492f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M72 84Q88 80 96 68L104 76Q94 94 76 100Z" fill="url(#kgR)" stroke="#523622" stroke-width="1.5" stroke-linejoin="round"/><path d="M97.6 79L99 60" stroke="#aab6c2" stroke-width="5" stroke-linecap="round"/><path d="M98.1 73L98.6 67" stroke="#39434d" stroke-width="5"/><path d="M93 68Q96 63 101 65Q106 67 104 73Q100 77 95 75Q91 72 93 68Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.2"/><path d="M95 68.5L102 70M95.5 71.5L102 73" stroke="#2e4834" stroke-width=".9"/></svg>';
+const LORD='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kgH" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#5f6a77"/><stop offset=".22" stop-color="#262c34"/><stop offset=".6" stop-color="#0d1014"/><stop offset="1" stop-color="#1c2128"/></linearGradient><linearGradient id="kgM" x2="0" y2="1"><stop stop-color="#2c333b"/><stop offset="1" stop-color="#0e1115"/></linearGradient></defs><ellipse cx="60" cy="113" rx="46" ry="5" fill="#ff5a4a" opacity=".12"/><g class="glow"><path d="M22 82L12 8" stroke="#ff3b30" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="M22 82L12 8" stroke="#ffe3df" stroke-width="2.6" stroke-linecap="round"/></g><path d="M10 120Q12 94 36 86L84 86Q108 94 110 120Z" fill="#0a0c10" stroke="#2c333c" stroke-width="1.5"/><path d="M24 118Q26 102 34 94M96 118Q94 102 86 94" stroke="#1e242b" stroke-width="2" fill="none"/><path d="M30 92Q60 80 90 92L88 101Q60 91 32 101Z" fill="#1b2027" stroke="#3a424d" stroke-width="1.2"/><rect x="46" y="101" width="28" height="15" rx="1.5" fill="#12161b" stroke="#48525e" stroke-width="1.2"/><rect x="49" y="104" width="6" height="4" fill="#e2513f"/><rect x="57" y="104" width="6" height="4" fill="#4f9fe0"/><rect x="65" y="104" width="6" height="4" fill="#aeb9c4"/><path d="M49 112h9M62 112h9" stroke="#6b7682" stroke-width="1.6"/><path d="M18 85Q17 52 31 31Q44 11 60 11Q76 11 89 31Q103 52 102 85L86 90Q60 82 34 90Z" fill="url(#kgH)" stroke="#39424c" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 34Q46 18 60 16" stroke="#8b97a4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M60 11V40" stroke="#454e59" stroke-width="2.5"/><path d="M36 47Q60 36 84 47L86 66L74 85L46 85L34 66Z" fill="url(#kgM)" stroke="#48525e" stroke-width="1.3" stroke-linejoin="round"/><path d="M33 48Q60 35 87 48" stroke="#5f6a77" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M40 54Q48 47 57 53L56 62Q48 66 42 61Z" fill="#070506" stroke="#66717d" stroke-width="1.2" stroke-linejoin="round"/><path d="M80 54Q72 47 63 53L64 62Q72 66 78 61Z" fill="#070506" stroke="#66717d" stroke-width="1.2" stroke-linejoin="round"/><path class="glow" d="M44 55Q48 52 53 54M67 54Q72 52 76 55" stroke="#b5382c" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M57 54L63 54L65 66L55 66Z" fill="#1d2229" stroke="#48525e" stroke-width="1"/><path d="M36 66L47 70M84 66L73 70" stroke="#48525e" stroke-width="1.2"/><rect x="46.5" y="70" width="3.4" height="6" rx="1" fill="#aab6c2"/><rect x="70.1" y="70" width="3.4" height="6" rx="1" fill="#aab6c2"/><path d="M52 68L68 68L65 82L55 82Z" fill="#090b0e" stroke="#5f6a77" stroke-width="1.2" stroke-linejoin="round"/><path d="M56 69.5L57.2 80.5M60 69.5V80.5M64 69.5L62.8 80.5" stroke="#7b8794" stroke-width="1.1"/><path d="M40 93Q28 91 22 97L26 107Q36 105 44 103Z" fill="#0d1014" stroke="#2c333c" stroke-width="1.3"/><path d="M24.5 99L22 82" stroke="#aab6c2" stroke-width="5" stroke-linecap="round"/><path d="M23.8 94L23 89" stroke="#30373f" stroke-width="5"/><path d="M17 91Q19 86 25 87Q31 89 30 96Q26 101 20 99Q15 96 17 91Z" fill="#161a20" stroke="#3a424d" stroke-width="1.2"/></svg>';
 function guideCard(tx,mt){
   const ym=state.ym,cur=mt[ym]||0,pm=addYm(ym,-1),prev=mt[pm];
   let dark=false,say;
@@ -339,8 +420,16 @@ function guideCard(tx,mt){
     say=['先月より ',b(yen(cur-prev)),' 多い。浪費の力に引かれているな…',top?'いちばん増えたのは「'+top+'」だ。':''];
   }
   const pic=h('div',{'aria-hidden':'true'});pic.innerHTML=dark?LORD:SAGE;
+  const side=!state.loaded||!cur||prev==null||!prev?'':dark?'dark':'light';
+  if(side)document.body.dataset.side=side;else delete document.body.dataset.side;
+  $('crew').innerHTML=dark?LORD:SAGE;
   return h('section',{class:'card guide'+(dark?' dark':'')},pic.firstChild,
     h('div',{},h('div',{class:'who'},dark?'浪費卿 // DARK SPENDER':'倹約の老師 // MASTER SAVER'),h('div',{class:'say'},say)));
+}
+function quickRow(){
+  const ic=id=>{const s=$(id).querySelector('svg').cloneNode(true);s.setAttribute('aria-hidden','true');return s;};
+  const b=(id,t)=>h('button',{type:'button',onclick:()=>$(id).click()},ic(id),t);
+  return h('div',{class:'quick'},b('chReceipt','レシート'),b('chCsv','CSV'),b('chManual','手入力'));
 }
 function renderHome(view,tx){
   const mt=monthTotals(tx),ym=state.ym,cur=mt[ym]||0;
@@ -350,6 +439,7 @@ function renderHome(view,tx){
     h('div',{class:'label'},isNow?'今月の支出（今日まで）':'この月の支出'),
     h('div',{class:'big num'},h('small',{},'¥'),Math.round(cur).toLocaleString('ja-JP')),
     h('div',{class:'cmp'},cmpBox('先月とくらべて',cur,mt[pm]),cmpBox('去年の同じ月とくらべて',cur,mt[py]))));
+  view.append(quickRow());
   view.append(guideCard(tx,mt));
 
   // カテゴリ別
@@ -744,21 +834,14 @@ function connect(){
 }
 const loginMsg=(t,bad)=>{$('loginMsg').textContent=t;$('loginMsg').style.color=bad?'var(--up)':'';};
 $('loginDlg').addEventListener('cancel',e=>e.preventDefault());
+try{$('loginMail').value=localStorage.getItem('kakeibo_mail')||'';}catch(e){}
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();$('loginGo').disabled=true;
   const{error}=await sb.auth.signInWithPassword({email:$('loginMail').value.trim(),password:$('loginPass').value});
   $('loginGo').disabled=false;
   if(error)loginMsg(/confirm/i.test(error.message)?'届いた確認メールのリンクを開いてから、もう一度ログインしてください。':'ログインできませんでした。メールアドレスとパスワードを確かめてください。',true);
-  else $('loginPass').value='';
+  else{$('loginPass').value='';try{localStorage.setItem('kakeibo_mail',$('loginMail').value.trim());if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}}
 });
-$('loginNew').onclick=async()=>{
-  if(!$('loginForm').reportValidity())return;
-  $('loginNew').disabled=true;
-  const{data,error}=await sb.auth.signUp({email:$('loginMail').value.trim(),password:$('loginPass').value,options:{emailRedirectTo:location.origin+location.pathname}});
-  $('loginNew').disabled=false;
-  if(error)loginMsg(/disabled|not allowed/i.test(error.message)?'新しい登録は受け付けていません。':'登録できませんでした。パスワードは8文字以上にしてください。',true);
-  else if(!data.session)loginMsg('確認メールを送りました。メールのリンクを開くと使えるようになります。');
-};
 $('logout').onclick=async()=>{await sb.auth.signOut();};
 start({});
 </script>
