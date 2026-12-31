@@ -154,14 +154,10 @@ body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;bac
 .monthnav button:hover{background:linear-gradient(#2a3640,#172029)}
 .monthnav .ym{font-family:var(--num);letter-spacing:.04em;font-size:15px;min-width:112px;color:#fff5dc}
 
-/* ライトセイバーの仕切り: 先月以下なら緑、多ければ赤、くらべる先が無ければ青 */
-.saber{display:flex;align-items:center;height:14px;margin:2px 0 -2px}
-.saber .hilt{flex:none;width:58px;height:10px;border-radius:2px 1px 1px 2px;position:relative;
-  background:linear-gradient(90deg,#2a323b 0 6px,#aab6c2 6px 9px,#56626e 9px 13px,#161b21 13px 30px,#56626e 30px 33px,#c9d3dc 33px 36px,#7b8894 36px 50px,#e4ebf1 50px 54px,#56626e 54px);
-  box-shadow:inset 0 2px #ffffff40,inset 0 -3px #00000073}
-.saber .hilt::after{content:"";position:absolute;left:17px;top:-2px;width:8px;height:4px;background:#c2392f;border-radius:1px}
-.saber .blade{flex:1;height:4px;border-radius:0 4px 4px 0;background:linear-gradient(#fff,#fff) center/100% 34% no-repeat,var(--saber);
-  box-shadow:0 0 6px var(--saber),0 0 14px var(--saber),0 0 28px color-mix(in srgb,var(--saber) 55%,transparent);transform-origin:left center}
+/* 星の結晶の仕切り: 先月以下なら緑、多ければ赤、くらべる先が無ければ青 */
+.saber{display:flex;align-items:center;height:18px;margin:2px 0 -2px;gap:6px}
+.saber .hilt{flex:none;width:16px;height:16px;background:conic-gradient(from 45deg,#fff,var(--saber) 25%,#10171f 50%,var(--saber) 75%,#fff);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.saber .blade{flex:1;height:6px;background:radial-gradient(circle,var(--saber) 0 2px,transparent 2.6px) left center/22px 6px repeat-x,linear-gradient(90deg,var(--saber),transparent) center/100% 1px no-repeat;transform-origin:left center}
 
 /* パネル */
 .card{border-radius:0;border:1px solid var(--line);background:linear-gradient(155deg,#1b252e,#10171f 65%);box-shadow:inset 0 1px #ffffff0d,inset 0 -3px #070a0e99;position:relative;
@@ -275,7 +271,6 @@ dialog::backdrop{background:rgba(3,6,10,.82)}
 [data-theme="light"] .monthnav{border-color:#b7c1ca;background:#fff}
 [data-theme="light"] .monthnav button{background:linear-gradient(#fff,#e9edf1)}
 [data-theme="light"] .monthnav .ym{color:#17202a}
-[data-theme="light"] .saber .blade{box-shadow:0 0 4px var(--saber),0 0 10px var(--saber)}
 [data-theme="light"] .card{background:linear-gradient(155deg,#fff,#f3f6f8 65%);box-shadow:inset 0 1px #fff,inset 0 -3px #dfe5ea}
 [data-theme="light"] .card::after{background:repeating-linear-gradient(115deg,#b3bec8 0 3px,transparent 3px 5px)}
 [data-theme="light"] .card h2::before{background:#1d6fa5;box-shadow:none}
@@ -404,6 +399,13 @@ dialog::backdrop{background:rgba(3,6,10,.82)}
   </div>
 </div></dialog>
 
+<dialog id="passDlg"><form class="dlg login" id="passForm">
+  <h3>パスワードを決める</h3>
+  <p id="passMsg">招待ありがとうございます。次から使うパスワードを8文字以上で決めてください。</p>
+  <label>新しいパスワード<input type="password" id="newPass" autocomplete="new-password" minlength="8" required></label>
+  <div class="acts"><button class="btn pri" type="submit" id="passGo">決定</button></div>
+</form></dialog>
+
 <input type="file" id="fReceipt" accept="image/jpeg,image/png,image/webp" multiple hidden>
 <div class="toast" id="toast" hidden></div>
 
@@ -418,7 +420,9 @@ const now=new Date();
 const TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
 const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
 const state={ym:TODAY.slice(0,7),tab:'home',cat:null,months:{},loaded:false};
-let db=null,sample=null,sb=null,uid=null;
+let db=null,sample=null,sb=null,uid=null,members=[],myMail='';
+const INVITED=/type=(invite|recovery)/.test(location.hash);
+const whoName=w=>{const m=members.find(x=>x.email===w);return m&&m.name||String(w).split('@')[0];};
 const SB_URL='https://tmssazprkhxpaqfyaoix.supabase.co',SB_KEY='sb_publishable_ebeEYPwE98m-E3p0s2zO8g_CGtwZJYa';
 
 /* ---------- 小道具 ---------- */
@@ -448,7 +452,7 @@ function allTx(){
   for(const ym in state.months){const items=state.months[ym];
     for(const id in items){const it=items[id];
       if(!it||it.x||typeof it.d!=='string')continue;
-      out.push({id,ym,d:it.d,s:String(it.s||''),c:CAT_NAMES.includes(it.c)?it.c:'その他',a:Number(it.a)||0,m:String(it.m||''),it:Array.isArray(it.it)?it.it:[]});}}
+      out.push({id,ym,d:it.d,s:String(it.s||''),c:CAT_NAMES.includes(it.c)?it.c:'その他',a:Number(it.a)||0,m:String(it.m||''),it:Array.isArray(it.it)?it.it:[],w:it.w||''});}}
   return out;
 }
 function monthTotals(tx){const t={};for(const x of tx){const k=x.d.slice(0,7);t[k]=(t[k]||0)+x.a;}return t;}
@@ -464,7 +468,7 @@ async function writeMonth(ym,patch){
 }
 async function saveItems(list){ // list: {id?,d,s,c,a,m}
   const by={};
-  for(const it of list){const ym=it.d.slice(0,7);(by[ym]=by[ym]||{})[it.id||newId()]={d:it.d,s:it.s,c:it.c,a:it.a,m:it.m,it:it.it||[]};}
+  for(const it of list){const ym=it.d.slice(0,7);(by[ym]=by[ym]||{})[it.id||newId()]={d:it.d,s:it.s,c:it.c,a:it.a,m:it.m,it:it.it||[],w:it.w||myMail};}
   for(const ym in by)await writeMonth(ym,by[ym]);
 }
 async function removeItem(it){await writeMonth(it.ym,{[it.id]:{x:1}});}
@@ -492,8 +496,8 @@ function cmpBox(label,cur,prev){
 }
 
 /* ---------- 案内役（自作の絵。倹約の老師と浪費卿） ---------- */
-const SAGE='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="kgS" cx=".4" cy=".25" r=".85"><stop stop-color="#c9e08f"/><stop offset=".55" stop-color="#8fb268"/><stop offset="1" stop-color="#4c6c46"/></radialGradient><linearGradient id="kgR" x2=".3" y2="1"><stop stop-color="#e9d9b6"/><stop offset=".55" stop-color="#b69668"/><stop offset="1" stop-color="#6f5134"/></linearGradient></defs><ellipse cx="60" cy="113" rx="44" ry="5" fill="#75d7ff" opacity=".14"/><g class="glow"><path d="M99 60L103 8" stroke="#5fe38a" stroke-width="7" stroke-linecap="round" opacity=".5"/><path d="M99 60L103 8" stroke="#eafff0" stroke-width="2.6" stroke-linecap="round"/></g><path d="M26 118Q26 88 46 78L74 78Q94 88 94 118Z" fill="url(#kgR)" stroke="#523622" stroke-width="1.5"/><path d="M50 78L60 96L70 78Q60 84 50 78Z" fill="#f1e6cf" stroke="#523622" stroke-width="1.2"/><path d="M60 96V118" stroke="#6f5134" stroke-width="1.5"/><path d="M40 50Q20 36 3 38Q10 56 38 64Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.5" stroke-linejoin="round"/><path d="M80 50Q100 36 117 38Q110 56 82 64Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 54Q22 44 10 42Q18 54 36 60Z" fill="#c58f7a" opacity=".75"/><path d="M84 54Q98 44 110 42Q102 54 84 60Z" fill="#c58f7a" opacity=".75"/><path d="M36 56Q34 30 60 29Q86 30 84 56Q84 72 60 77Q36 72 36 56Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.5"/><path d="M39 41Q32 37 29 30M42 36Q37 30 36 24M81 41Q88 37 91 30M78 36Q83 30 84 24M52 30Q50 25 46 23M68 30Q70 25 74 23" stroke="#eef2f4" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".9"/><path d="M47 38Q60 34 73 38M49 43Q60 40 71 43M52 47.5Q60 45.5 68 47.5" stroke="#5f8354" stroke-width="1.4" fill="none" stroke-linecap="round"/><ellipse cx="49" cy="56" rx="7.5" ry="5.5" fill="#f1ecd2" stroke="#2c3a26" stroke-width="1.2"/><circle cx="50" cy="56.5" r="3.9" fill="#7c8a2e"/><circle cx="50" cy="56.5" r="1.9" fill="#0d0f0a"/><circle cx="48.6" cy="55" r="1" fill="#fff"/><path d="M41 55Q49 47 57.5 55Q49 52 41 55Z" fill="#7fa25e" stroke="#2c3a26" stroke-width="1"/><ellipse cx="71" cy="56" rx="7.5" ry="5.5" fill="#f1ecd2" stroke="#2c3a26" stroke-width="1.2"/><circle cx="70" cy="56.5" r="3.9" fill="#7c8a2e"/><circle cx="70" cy="56.5" r="1.9" fill="#0d0f0a"/><circle cx="68.6" cy="55" r="1" fill="#fff"/><path d="M62.5 55Q71 47 79 55Q71 52 62.5 55Z" fill="#7fa25e" stroke="#2c3a26" stroke-width="1"/><path d="M43 62.5Q49 65.5 55 62.5M65 62.5Q71 65.5 77 62.5" stroke="#5f8354" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M56.5 62Q60 57 63.5 62Q60 65.5 56.5 62Z" fill="#6f9457" stroke="#3d5638" stroke-width="1"/><path d="M52 69.5Q60 72.5 68 69.5" stroke="#34492f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M72 84Q88 80 96 68L104 76Q94 94 76 100Z" fill="url(#kgR)" stroke="#523622" stroke-width="1.5" stroke-linejoin="round"/><path d="M97.6 79L99 60" stroke="#aab6c2" stroke-width="5" stroke-linecap="round"/><path d="M98.1 73L98.6 67" stroke="#39434d" stroke-width="5"/><path d="M93 68Q96 63 101 65Q106 67 104 73Q100 77 95 75Q91 72 93 68Z" fill="url(#kgS)" stroke="#2e4834" stroke-width="1.2"/><path d="M95 68.5L102 70M95.5 71.5L102 73" stroke="#2e4834" stroke-width=".9"/></svg>';
-const LORD='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kgH" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#5f6a77"/><stop offset=".22" stop-color="#262c34"/><stop offset=".6" stop-color="#0d1014"/><stop offset="1" stop-color="#1c2128"/></linearGradient><linearGradient id="kgM" x2="0" y2="1"><stop stop-color="#2c333b"/><stop offset="1" stop-color="#0e1115"/></linearGradient></defs><ellipse cx="60" cy="113" rx="46" ry="5" fill="#ff5a4a" opacity=".12"/><g class="glow"><path d="M22 82L12 8" stroke="#ff3b30" stroke-width="7" stroke-linecap="round" opacity=".55"/><path d="M22 82L12 8" stroke="#ffe3df" stroke-width="2.6" stroke-linecap="round"/></g><path d="M10 120Q12 94 36 86L84 86Q108 94 110 120Z" fill="#0a0c10" stroke="#2c333c" stroke-width="1.5"/><path d="M24 118Q26 102 34 94M96 118Q94 102 86 94" stroke="#1e242b" stroke-width="2" fill="none"/><path d="M30 92Q60 80 90 92L88 101Q60 91 32 101Z" fill="#1b2027" stroke="#3a424d" stroke-width="1.2"/><rect x="46" y="101" width="28" height="15" rx="1.5" fill="#12161b" stroke="#48525e" stroke-width="1.2"/><rect x="49" y="104" width="6" height="4" fill="#e2513f"/><rect x="57" y="104" width="6" height="4" fill="#4f9fe0"/><rect x="65" y="104" width="6" height="4" fill="#aeb9c4"/><path d="M49 112h9M62 112h9" stroke="#6b7682" stroke-width="1.6"/><path d="M18 85Q17 52 31 31Q44 11 60 11Q76 11 89 31Q103 52 102 85L86 90Q60 82 34 90Z" fill="url(#kgH)" stroke="#39424c" stroke-width="1.5" stroke-linejoin="round"/><path d="M36 34Q46 18 60 16" stroke="#8b97a4" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M60 11V40" stroke="#454e59" stroke-width="2.5"/><path d="M36 47Q60 36 84 47L86 66L74 85L46 85L34 66Z" fill="url(#kgM)" stroke="#48525e" stroke-width="1.3" stroke-linejoin="round"/><path d="M33 48Q60 35 87 48" stroke="#5f6a77" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M40 54Q48 47 57 53L56 62Q48 66 42 61Z" fill="#070506" stroke="#66717d" stroke-width="1.2" stroke-linejoin="round"/><path d="M80 54Q72 47 63 53L64 62Q72 66 78 61Z" fill="#070506" stroke="#66717d" stroke-width="1.2" stroke-linejoin="round"/><path class="glow" d="M44 55Q48 52 53 54M67 54Q72 52 76 55" stroke="#b5382c" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M57 54L63 54L65 66L55 66Z" fill="#1d2229" stroke="#48525e" stroke-width="1"/><path d="M36 66L47 70M84 66L73 70" stroke="#48525e" stroke-width="1.2"/><rect x="46.5" y="70" width="3.4" height="6" rx="1" fill="#aab6c2"/><rect x="70.1" y="70" width="3.4" height="6" rx="1" fill="#aab6c2"/><path d="M52 68L68 68L65 82L55 82Z" fill="#090b0e" stroke="#5f6a77" stroke-width="1.2" stroke-linejoin="round"/><path d="M56 69.5L57.2 80.5M60 69.5V80.5M64 69.5L62.8 80.5" stroke="#7b8794" stroke-width="1.1"/><path d="M40 93Q28 91 22 97L26 107Q36 105 44 103Z" fill="#0d1014" stroke="#2c333c" stroke-width="1.3"/><path d="M24.5 99L22 82" stroke="#aab6c2" stroke-width="5" stroke-linecap="round"/><path d="M23.8 94L23 89" stroke="#30373f" stroke-width="5"/><path d="M17 91Q19 86 25 87Q31 89 30 96Q26 101 20 99Q15 96 17 91Z" fill="#161a20" stroke="#3a424d" stroke-width="1.2"/></svg>';
+const SAGE='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="saF" cx=".36" cy=".3" r=".8"><stop stop-color="#e9b98f"/><stop offset=".5" stop-color="#b97f56"/><stop offset="1" stop-color="#5a3322"/></radialGradient><linearGradient id="saH" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5566a8"/><stop offset=".45" stop-color="#2b3568"/><stop offset="1" stop-color="#10142e"/></linearGradient><linearGradient id="saB" x1=".2" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#cdd5de"/><stop offset="1" stop-color="#7f8a99"/></linearGradient><radialGradient id="saL"><stop stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd977"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient><filter id="saS" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path d="M12 120Q14 90 38 80L82 80Q104 90 107 120Z" fill="url(#saH)"/><path d="M30 120Q32 98 42 86M90 120Q88 98 79 86M20 118Q24 102 32 92" stroke="#0c1026" stroke-width="2" fill="none" opacity=".6"/><path d="M60 8Q28 10 25 48Q24 72 36 88L84 88Q96 72 95 48Q92 10 60 8Z" fill="url(#saH)"/><path d="M60 19Q38 21 36 50Q36 70 44 82L76 82Q84 70 84 50Q82 21 60 19Z" fill="#080a18"/><path d="M60 25Q41 26 41 50Q41 72 60 80Q79 72 79 50Q79 26 60 25Z" fill="url(#saF)"/><path d="M66 27Q79 32 79 50Q79 70 62 79Q74 62 71 46Q70 34 66 27Z" fill="#3a1d12" opacity=".4" filter="url(#saS)"/><path d="M41 40Q50 27 79 40Q76 24 60 23Q44 24 41 40Z" fill="#1a0f12" opacity=".5" filter="url(#saS)"/><path d="M48 35Q60 32 72 35M50 38.5Q60 36 70 38.5" stroke="#6b3f29" stroke-width=".8" fill="none" opacity=".8"/><ellipse cx="51" cy="49" rx="6" ry="4" fill="#4a281a" opacity=".55" filter="url(#saS)"/><ellipse cx="69" cy="49" rx="6" ry="4" fill="#4a281a" opacity=".6" filter="url(#saS)"/><path d="M46.5 49.5Q51 46 55.5 49.5Q51 52 46.5 49.5Z" fill="#efe6da"/><path d="M64.5 49.5Q69 46 73.5 49.5Q69 52 64.5 49.5Z" fill="#e0d6ca"/><circle cx="51.3" cy="49.2" r="2" fill="#35608c"/><circle cx="68.9" cy="49.2" r="2" fill="#35608c"/><circle cx="51.3" cy="49.2" r=".9" fill="#0a0a0f"/><circle cx="68.9" cy="49.2" r=".9" fill="#0a0a0f"/><circle cx="50.6" cy="48.5" r=".55" fill="#fff"/><circle cx="68.2" cy="48.5" r=".55" fill="#fff"/><path d="M46 49.3Q51 45.2 56 49.3M64 49.3Q69 45.2 74 49.3" stroke="#3b1f14" stroke-width="1" fill="none"/><path d="M47 53.5Q51 55.5 55 53.5M65 53.5Q69 55.5 73 53.5" stroke="#6b3f29" stroke-width=".8" fill="none"/><path d="M44 45Q50 40 57 44.5Q50 42.5 44 45ZM63 44.5Q70 40 76 45Q70 42.5 63 44.5Z" fill="#f2f5f8" stroke="#dfe5ea" stroke-width="1.4"/><path d="M59 46Q57 55 55.5 59Q60 62.5 64.5 59Q63 55 61.5 46Z" fill="#c48a60"/><path d="M61.5 46Q63 55 64.5 59Q62 61.5 60 61Q62 54 61.5 46Z" fill="#70412a" opacity=".6"/><path d="M58.6 48L57.8 57" stroke="#f3cfa9" stroke-width="1" opacity=".7"/><path d="M42 57Q46 63 54 63Q60 60 66 63Q74 63 78 57Q80 76 73 92Q67 106 60 112Q53 106 47 92Q40 76 42 57Z" fill="url(#saB)"/><path d="M53 66.5Q60 69.5 67 66.5Q60 73 53 66.5Z" fill="#5b2f25"/><path d="M60 62Q52 61 46 69Q54 69 60 65Q66 69 74 69Q68 61 60 62Z" fill="#f7f9fb"/><path d="M47 73Q49 90 57 105M53 74Q54 90 59 108M60 74V110M67 74Q66 90 61 108M73 73Q71 90 63 105" stroke="#8d99a8" stroke-width=".8" fill="none" opacity=".75"/><path d="M29 46Q32 16 60 13" stroke="#8fa0e0" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/><path d="M100 118L97 34" stroke="#4a3020" stroke-width="3.6" stroke-linecap="round"/><path d="M99 118L96.2 36" stroke="#a87a4e" stroke-width="1"/><circle class="glow" cx="97" cy="24" r="16" fill="url(#saL)"/><path d="M91 19L97 13L103 19V30L97 35L91 30Z" fill="#ffe9a8" fill-opacity=".5" stroke="#c99a4a" stroke-width="1.5"/><circle cx="97" cy="24.5" r="3.2" fill="#fffbe6"/><path d="M92 84Q98 80 104 84Q106 91 102 95Q96 97 92 93Z" fill="url(#saF)"/><path d="M93 87.5H104M93 91H103" stroke="#5a3322" stroke-width=".9"/></svg>';
+const LORD='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="loG" x1=".1" x2=".9" y2="1"><stop stop-color="#fff3bf"/><stop offset=".3" stop-color="#e2b34a"/><stop offset=".65" stop-color="#94631b"/><stop offset="1" stop-color="#3e2508"/></linearGradient><linearGradient id="loR" x2="1" y2="1"><stop stop-color="#a2336f"/><stop offset=".5" stop-color="#5a1546"/><stop offset="1" stop-color="#1d0619"/></linearGradient><filter id="loS" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter></defs><path d="M8 120Q12 92 38 84L82 84Q108 92 112 120Z" fill="url(#loR)"/><path d="M26 120Q28 102 38 90M94 120Q92 102 82 90" stroke="#1d0619" stroke-width="2.4" fill="none" opacity=".7"/><path d="M34 86Q22 70 20 46Q34 62 40 78ZM86 86Q98 70 100 46Q86 62 80 78Z" fill="url(#loR)" stroke="#e2b34a" stroke-width="1"/><path d="M60 26Q38 26 38 52Q39 78 60 94Q81 78 82 52Q82 26 60 26Z" fill="url(#loG)"/><path d="M66 27Q82 30 82 52Q81 78 60 94Q72 74 70 50Q70 36 66 27Z" fill="#2a1604" opacity=".5" filter="url(#loS)"/><path d="M36 34L32 10L45 22L52 5L60 20L68 5L75 22L88 10L84 34Q60 24 36 34Z" fill="url(#loG)" stroke="#5a3a0c" stroke-width="1" stroke-linejoin="round"/><circle cx="60" cy="26" r="3.4" fill="#d6246a"/><circle cx="59" cy="25" r="1" fill="#ffd0e2"/><circle cx="45" cy="28" r="2" fill="#3bb6a5"/><circle cx="75" cy="28" r="2" fill="#3bb6a5"/><path d="M43 50Q50 44 57 52Q50 57 43 50ZM63 52Q70 44 77 50Q70 57 63 52Z" fill="#12050d"/><g class="glow"><circle cx="50.5" cy="51" r="1.9" fill="#ff7bb0"/><circle cx="69.5" cy="51" r="1.9" fill="#ff7bb0"/></g><path d="M41 45Q50 38 58 47M62 47Q70 38 79 45" stroke="#6b430f" stroke-width="1.6" fill="none"/><path d="M60 48L56 65Q60 68 64 65Z" fill="#f3cf74"/><path d="M60 48L64 65Q62 67 60 66.6Z" fill="#6b430f" opacity=".7"/><path d="M49 73Q60 78 71 73Q60 84 49 73Z" fill="#12050d"/><path d="M50 73.5Q60 78 70 73.5" stroke="#fff3bf" stroke-width=".9" fill="none"/><path d="M46 60Q44 68 48 72M74 60Q76 68 72 72" stroke="#7a4e14" stroke-width="1.1" fill="none"/><path d="M43 40Q46 31 55 29" stroke="#fffbe6" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".8"/><path d="M36 92Q60 108 84 92" stroke="#e2b34a" stroke-width="2.6" fill="none" stroke-dasharray="3 1.6"/><circle cx="60" cy="106" r="7" fill="url(#loG)" stroke="#5a3a0c"/><path d="M57 102L60 106L63 102M60 106V110.5M57.4 107H62.6" stroke="#4a2c08" stroke-width="1.2" fill="none"/></svg>';
 function guideCard(tx,mt){
   const ym=state.ym,cur=mt[ym]||0,pm=addYm(ym,-1),prev=mt[pm];
   let dark=false,say;
@@ -511,7 +515,7 @@ function guideCard(tx,mt){
   const pic=h('div',{'aria-hidden':'true'});pic.innerHTML=dark?LORD:SAGE;
   const side=!state.loaded||!cur||prev==null||!prev?'':dark?'dark':'light';
   if(side)document.body.dataset.side=side;else delete document.body.dataset.side;
-  $('crew').innerHTML=dark?LORD:SAGE;
+  $('crew').innerHTML=(dark?LORD:SAGE).replace(/(id="|url\(#)/g,'$1c');
   return h('section',{class:'card guide'+(dark?' dark':'')},pic.firstChild,
     h('div',{},h('div',{class:'who'},dark?'浪費卿 // DARK SPENDER':'倹約の老師 // MASTER SAVER'),h('div',{class:'say'},say)));
 }
@@ -623,7 +627,7 @@ function trendSvg(year,cur,ly){
 function txRow(x,showDate){
   return h('button',{class:'tx',onclick:()=>openReview([Object.assign({},x)],{title:'記録を直す',edit:x})},
     h('span',{class:'s'},x.s||'（店名なし）'),h('span',{class:'a num'},yen(x.a)),
-    h('span',{class:'m'},h('i',{class:'dot',style:'background:'+catColor(x.c)}),x.c+(showDate?'・'+Number(x.d.slice(5,7))+'/'+Number(x.d.slice(8)):'')+(x.m?'・'+x.m:'')+(x.it.length?'・品目'+x.it.length+'点':'')));
+    h('span',{class:'m'},h('i',{class:'dot',style:'background:'+catColor(x.c)}),x.c+(showDate?'・'+Number(x.d.slice(5,7))+'/'+Number(x.d.slice(8)):'')+(x.m?'・'+x.m:'')+(x.it.length?'・品目'+x.it.length+'点':'')+(members.length>1&&x.w?'・'+whoName(x.w):'')));
 }
 function renderList(view,tx){
   const ym=state.ym,mine=tx.filter(x=>x.d.slice(0,7)===ym);
@@ -704,7 +708,7 @@ $('revSave').onclick=async()=>{
     if(ed){
       const it=on[0];
       if(it.d.slice(0,7)!==ed.ym){await removeItem(ed);await saveItems([{d:it.d,s:it.s.trim(),c:it.c,a:it.a,m:it.m.trim(),it:it.it||[]}]);}
-      else await saveItems([{id:ed.id,d:it.d,s:it.s.trim(),c:it.c,a:it.a,m:it.m.trim(),it:it.it||[]}]);
+      else await saveItems([{id:ed.id,w:ed.w,d:it.d,s:it.s.trim(),c:it.c,a:it.a,m:it.m.trim(),it:it.it||[]}]);
       state.ym=it.d.slice(0,7);
     }else{
       await saveItems(on.map(it=>({d:it.d,s:it.s.trim(),c:it.c,a:it.a,m:it.m.trim(),it:it.it||[]})));
@@ -869,9 +873,9 @@ function makeSample(){
 async function loadAll(){
   const months={},banner=$('banner');let from=0;
   for(;;){
-    const{data,error}=await sb.from('kakeibo_tx').select('id,d,s,c,a,m,items').order('d').order('id').range(from,from+999);
+    const{data,error}=await sb.from('kakeibo_tx').select('id,d,s,c,a,m,items,who').order('d').order('id').range(from,from+999);
     if(error){banner.textContent='データを読み込めませんでした。通信を確かめて、ページを開き直してください。';banner.hidden=false;state.loaded=true;render();return;}
-    for(const r of data){const ym=r.d.slice(0,7);(months[ym]=months[ym]||{})[r.id]={d:r.d,s:r.s,c:r.c,a:r.a,m:r.m,it:Array.isArray(r.items)?r.items:[]};}
+    for(const r of data){const ym=r.d.slice(0,7);(months[ym]=months[ym]||{})[r.id]={d:r.d,s:r.s,c:r.c,a:r.a,m:r.m,it:Array.isArray(r.items)?r.items:[],w:r.who||''};}
     if(data.length<1000)break;from+=1000;
   }
   banner.hidden=true;state.months=months;state.loaded=true;render();
@@ -882,7 +886,11 @@ async function onAuth(session){
   uid=id;$('logout').hidden=!id;
   if(!id){db=null;state.months={};state.loaded=true;render();if(!$('loginDlg').open)$('loginDlg').showModal();return;}
   if($('loginDlg').open)$('loginDlg').close();
+  myMail=(session.user.email||'').toLowerCase();
+  if(INVITED&&!passDone&&!$('passDlg').open)$('passDlg').showModal();
+  const mr=await sb.from('kakeibo_members').select('email,name');members=mr.data||[];
   db=sb;await loadAll();
+  if(!mr.error&&!members.length){$('banner').textContent='このアカウントは、まだ家計簿のメンバーに入っていません。';$('banner').hidden=false;}
 }
 function connect(){
   const banner=$('banner');
@@ -901,6 +909,15 @@ $('loginForm').addEventListener('submit',async e=>{
   $('loginGo').disabled=false;
   if(error)loginMsg(/confirm/i.test(error.message)?'届いた確認メールのリンクを開いてから、もう一度ログインしてください。':'ログインできませんでした。メールアドレスとパスワードを確かめてください。',true);
   else{$('loginPass').value='';try{localStorage.setItem('kakeibo_mail',$('loginMail').value.trim());if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}}
+});
+let passDone=false;
+$('passDlg').addEventListener('cancel',e=>e.preventDefault());
+$('passForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('passGo').disabled=true;
+  const{error}=await sb.auth.updateUser({password:$('newPass').value});
+  $('passGo').disabled=false;
+  if(error){$('passMsg').textContent='設定できませんでした。別のパスワードで試してください。';return;}
+  passDone=true;$('newPass').value='';$('passDlg').close();toast('パスワードを決めました');
 });
 $('logout').onclick=async()=>{await sb.auth.signOut();};
 function paintTheme(){const l=document.documentElement.dataset.theme==='light';$('themeBtn').textContent=l?'暗い画面にする':'明るい画面にする';}
