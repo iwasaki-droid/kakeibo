@@ -227,6 +227,8 @@ dialog::backdrop{background:rgba(3,6,10,.82)}
 .row input:not([type=checkbox]),.row select,.login input{background:#070b10;border-color:#485763}
 .login .btn.pri{width:100%;padding:13px;font-size:16px;letter-spacing:.2em}
 .login .acts{justify-content:stretch}
+.login .showpw{flex-direction:row;align-items:center;gap:8px}.login .showpw input{width:20px;height:20px;padding:0}
+.login .link{border:0;background:none;color:var(--cyan);text-decoration:underline;font-size:13px;padding:8px}
 .login .keep{font-size:12px;color:var(--sub);text-align:center}
 .spin{border-top-color:var(--cyan)}
 .toast{background:linear-gradient(#ffda94,#efad52);color:#211608;border-radius:0;font-weight:700;bottom:116px}
@@ -382,6 +384,7 @@ dialog::backdrop{background:rgba(3,6,10,.82)}
   <label>メールアドレス<input type="email" id="loginMail" autocomplete="username" required></label>
   <label>パスワード<input type="password" id="loginPass" autocomplete="current-password" minlength="8" required></label>
   <div class="acts"><button class="btn pri" type="submit" id="loginGo">ログイン</button></div>
+  <button class="link" type="button" id="loginReset">パスワードをまだ決めていない・決め直す</button>
   <div class="keep">一度ログインすると、このブラウザでは次から自動で開きます。</div>
 </form></dialog>
 
@@ -397,10 +400,11 @@ dialog::backdrop{background:rgba(3,6,10,.82)}
   </div>
 </div></dialog>
 
-<dialog id="passDlg"><form class="dlg login" id="passForm">
+<dialog id="passDlg"><form class="dlg login" id="passForm" novalidate>
   <h3>パスワードを決める</h3>
   <p id="passMsg">招待ありがとうございます。次から使うパスワードを8文字以上で決めてください。</p>
-  <label>新しいパスワード<input type="password" id="newPass" autocomplete="new-password" minlength="8" required></label>
+  <label>新しいパスワード（8文字以上）<input type="password" id="newPass" autocomplete="new-password"></label>
+  <label class="showpw"><input type="checkbox" id="showPass">入力した文字を表示する</label>
   <div class="acts"><button class="btn pri" type="submit" id="passGo">決定</button></div>
 </form></dialog>
 
@@ -419,7 +423,9 @@ const TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
 const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
 const state={ym:TODAY.slice(0,7),tab:'home',cat:null,months:{},loaded:false};
 let db=null,sample=null,sb=null,uid=null,members=[],myMail='';
-const INVITED=/type=(invite|recovery)/.test(location.hash);
+const LINK_ERR=/error_code=|error=/.test(location.hash);
+if(/type=(invite|recovery)/.test(location.hash)&&!LINK_ERR)try{localStorage.setItem('kakeibo_needpw','1');}catch(e){}
+const INVITED=/type=(invite|recovery)/.test(location.hash)||(()=>{try{return localStorage.getItem('kakeibo_needpw')==='1';}catch(e){return false;}})();
 const whoName=w=>{const m=members.find(x=>x.email===w);return m&&m.name||String(w).split('@')[0];};
 const SB_URL='https://tmssazprkhxpaqfyaoix.supabase.co',SB_KEY='sb_publishable_ebeEYPwE98m-E3p0s2zO8g_CGtwZJYa';
 
@@ -910,13 +916,27 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 let passDone=false;
 $('passDlg').addEventListener('cancel',e=>e.preventDefault());
+$('showPass').onchange=()=>{$('newPass').type=$('showPass').checked?'text':'password';};
+const passSay=t=>{$('passMsg').textContent=t;$('passMsg').style.color='var(--up)';};
 $('passForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('passGo').disabled=true;
-  const{error}=await sb.auth.updateUser({password:$('newPass').value});
-  $('passGo').disabled=false;
-  if(error){$('passMsg').textContent='設定できませんでした。別のパスワードで試してください。';return;}
-  passDone=true;$('newPass').value='';$('passDlg').close();toast('パスワードを決めました');
+  e.preventDefault();const pw=$('newPass').value;
+  if(pw.length<8)return passSay('あと'+(8-pw.length)+'文字足りません。8文字以上にしてください。');
+  $('passGo').disabled=true;$('passGo').textContent='設定しています…';let error;
+  try{({error}=await sb.auth.updateUser({password:pw}));}catch(x){error=x;}
+  $('passGo').disabled=false;$('passGo').textContent='決定';
+  if(error&&error.code!=='same_password')return passSay(error.code==='weak_password'?'かんたんすぎるパスワードです。もう少し長くするか、英字と数字を混ぜてください。':/session/i.test((error.code||'')+error.message)?'リンクの期限が切れました。ページを開き直し、「パスワードを決め直す」からメールを受け取ってください。':'設定できませんでした（'+(error.code||error.message)+'）。もう一度押してください。');
+  passDone=true;try{localStorage.removeItem('kakeibo_needpw');localStorage.setItem('kakeibo_mail',myMail);}catch(x){}
+  $('newPass').value='';$('passDlg').close();toast('パスワードを決めました');
 });
+$('loginReset').onclick=async()=>{
+  const mail=$('loginMail').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(mail))return loginMsg('先にメールアドレスを入れてから、もう一度押してください。',true);
+  $('loginReset').disabled=true;
+  const{error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});
+  $('loginReset').disabled=false;
+  loginMsg(error?(error.status===429?'メールを続けて送れません。しばらく待ってから押してください。':'メールを送れませんでした。もう一度試してください。'):'メールを送りました。届いたリンクを開くと、パスワードを決められます。',!!error);
+};
+if(LINK_ERR)loginMsg('このリンクは期限切れか、すでに使われています。メールアドレスを入れて「パスワードを決め直す」を押してください。',true);
 $('logout').onclick=async()=>{await sb.auth.signOut();};
 function paintTheme(){const l=document.documentElement.dataset.theme==='light';$('themeBtn').textContent=l?'暗い画面にする':'明るい画面にする';}
 $('themeBtn').onclick=()=>{const l=document.documentElement.dataset.theme==='light';if(l)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='light';try{localStorage.setItem('kakeibo_theme',l?'dark':'light');}catch(e){}paintTheme();};
