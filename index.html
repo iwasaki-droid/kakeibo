@@ -2,10 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#05070c">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>家計簿</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Sora:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Sora:wght@500;600&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 /* 配色: 白い帳面に藍のインク。増えたら朱、減ったら緑。1列・スマホ優先 */
@@ -113,13 +114,67 @@ dialog::backdrop{background:rgba(10,15,30,.5)}
 .login label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
 .foot{text-align:center;padding:18px 0 8px}
 .foot button{border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline}
+
+/* ===== 宇宙ものテーマ（かぶせ型。この塊を消せば元の見た目に戻る） ===== */
+:root:root{
+  --bg:#05070c; --card:#0b1018; --ink:#e6edf5; --sub:#8fa3b5; --line:rgba(110,231,255,.2);
+  --accent:#ffe11f; --accent-soft:rgba(255,225,31,.1); --up:#ff5a4a; --down:#5fe3a1; --bar:#27485a;
+  --cyan:#6ee7ff; --cut:12px; --num:"Orbitron","Sora",sans-serif; color-scheme:dark;
+}
+body{background:#05070c;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 71% 9%,#cfe9ff 50%,transparent 51%),
+  radial-gradient(1.5px 1.5px at 38% 63%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 86% 47%,#ffe9a8 50%,transparent 51%),
+  radial-gradient(1px 1px at 23% 84%,#cfe9ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 31%,#fff 50%,transparent 51%),
+  radial-gradient(1px 1px at 93% 78%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 5% 52%,#fff 50%,transparent 51%),
+  radial-gradient(60% 40% at 80% 0%,rgba(110,231,255,.09),transparent 70%),radial-gradient(50% 35% at 0% 100%,rgba(255,225,31,.06),transparent 70%),#05070c;
+  background-size:420px 420px,380px 380px,460px 460px,400px 400px,350px 350px,500px 500px,440px 440px,390px 390px,100% 100%,100% 100%,100% 100%}
+body::after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.top h1{font-family:var(--num);color:var(--accent);letter-spacing:.14em;font-size:15px;line-height:1.2;text-shadow:0 0 12px rgba(255,225,31,.45)}
+.top h1 small{display:block;font-size:9px;color:var(--cyan);letter-spacing:.3em;font-weight:500;text-shadow:none}
+.monthnav button{color:var(--cyan);border-radius:4px}
+.monthnav .ym{font-family:var(--num);letter-spacing:.04em}
+.card{border-radius:0;background:linear-gradient(180deg,rgba(110,231,255,.05),transparent 40%),var(--card);
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));position:relative}
+.card::before{content:"";position:absolute;left:0;top:0;width:34px;height:2px;background:var(--accent);transform:translate(var(--cut),0)}
+.card h2,.total .label{letter-spacing:.12em;color:var(--cyan)}
+.total .big{color:var(--accent);text-shadow:0 0 18px rgba(255,225,31,.35)}
+.cmp > div{border-radius:2px;background:rgba(110,231,255,.04)}
+.track{background:rgba(110,231,255,.08);border-radius:0}.track i{border-radius:0;box-shadow:0 0 8px currentColor}
+.dot{border-radius:0;transform:rotate(45deg) scale(.8)}
+.chip{border-radius:2px;background:transparent}
+.chip[aria-pressed="true"],.add,.btn.pri{color:#05070c}
+.tabbar{background:rgba(5,7,12,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.tabbar .t{border-radius:2px;letter-spacing:.1em}
+.add{border-radius:2px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none;letter-spacing:.06em}
+dialog{border-radius:2px;border:1px solid var(--line);box-shadow:0 0 40px rgba(110,231,255,.18);background:#0b1018}
+dialog::backdrop{background:rgba(2,4,8,.78)}
+.dlg h3{font-family:var(--num);color:var(--accent);letter-spacing:.08em}
+.choice,.row,.btn,.row input:not([type=checkbox]),.row select,.login input{border-radius:2px}
+.choice svg{color:var(--cyan)}
+.spin{border-top-color:var(--cyan)}
+.toast{background:var(--accent);color:#05070c;border-radius:2px;font-weight:700}
+.banner{border-left:3px solid var(--accent);border-radius:0}
+.legend i.cur{box-shadow:0 0 8px var(--accent)}
+.guide{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;padding:12px 14px}
+.guide svg{width:84px;height:84px}
+.guide .who{font-family:var(--num);font-size:10px;letter-spacing:.2em;color:var(--cyan)}
+.guide.dark .who{color:var(--up)}
+.guide.dark::before{background:var(--up)}
+.guide .say{font-weight:500;line-height:1.55}
+.guide .say b{color:var(--accent)}
+.guide.dark .say b{color:var(--up)}
+@media (prefers-reduced-motion: no-preference){
+  .guide svg .glow{animation:gl 2.4s ease-in-out infinite}
+  @keyframes gl{50%{opacity:.45}}
+}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>家計簿</h1>
+    <h1>家計簿<small>GALACTIC LEDGER</small></h1>
     <div class="monthnav">
       <button id="prev" aria-label="前の月">‹</button>
       <div class="ym num" id="ymLabel"></div>
@@ -265,6 +320,28 @@ function cmpBox(label,cur,prev){
     else{v=yen(Math.abs(d))+(d>0?' 多い':' 少ない');cls=d>0?'up':'down';p=(d>0?'+':'−')+pct+'%（'+yen(prev)+'）';}}
   return h('div',{},h('div',{class:'k'},label),h('div',{class:'v num '+cls},v),h('div',{class:'p num'},p));
 }
+
+/* ---------- 案内役（自作の絵。倹約の老師と浪費卿） ---------- */
+const SAGE='<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="44" fill="#0e1a22" stroke="#6ee7ff" stroke-opacity=".35"/><path class="glow" d="M78 20v62" stroke="#5fe3a1" stroke-width="3" stroke-linecap="round"/><circle class="glow" cx="78" cy="18" r="5" fill="#5fe3a1"/><path d="M20 88c2-22 12-32 28-32s26 10 28 32z" fill="#6b4f32"/><path d="M26 44c0-16 9-27 22-27s22 11 22 27c0 6-3 14-6 18H32c-3-4-6-12-6-18z" fill="#7d5f3d"/><ellipse cx="48" cy="45" rx="15" ry="16" fill="#e9d2b4"/><path d="M33 39q7-6 13-1M50 38q7-5 13 1" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M39 44q3 2 6 0M51 44q3 2 6 0" stroke="#2a2118" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M34 52q14 10 28 0l-3 22q-11 10-22 0z" fill="#f4f6f8"/><path d="M42 55q6 4 12 0" stroke="#b9c1c8" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="70" y="56" width="12" height="7" rx="3" fill="#e9d2b4"/></svg>';
+const LORD='<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><circle cx="48" cy="48" r="44" fill="#16090b" stroke="#ff5a4a" stroke-opacity=".4"/><path d="M14 90c4-20 16-28 34-28s30 8 34 28z" fill="#1b1f26"/><path d="M30 66l18 10 18-10 6 24H24z" fill="#0b0d11"/><path d="M26 22l8 12M70 22l-8 12" stroke="#2a3038" stroke-width="6" stroke-linecap="round"/><path d="M28 38c0-12 9-20 20-20s20 8 20 20v12l-8 14H36l-8-14z" fill="#1d2129" stroke="#3a424d" stroke-width="1.5"/><path d="M48 18v14" stroke="#3a424d" stroke-width="3"/><path class="glow" d="M32 42h32l-3 6H35z" fill="#ff3b30"/><path d="M40 54h16M42 58h12" stroke="#3a424d" stroke-width="2" stroke-linecap="round"/><circle class="glow" cx="48" cy="78" r="3" fill="#ff3b30"/></svg>';
+function guideCard(tx,mt){
+  const ym=state.ym,cur=mt[ym]||0,pm=addYm(ym,-1),prev=mt[pm];
+  let dark=false,say;
+  const b=t=>h('b',{},t);
+  if(!state.loaded)say=['通信を確立しておる。しばし待て。'];
+  else if(!cur)say=['この月の記録はまだ無い。',b('小さな一歩'),'が、銀河の家計を変えるのじゃ。'];
+  else if(prev==null||!prev)say=['記録は順調じゃ。くらべる先月ができれば、流れが見えてくる。'];
+  else if(cur<=prev)say=cur===prev?['先月と同じ。心が乱れておらぬ証じゃ。']:['先月より ',b(yen(prev-cur)),' 少ない。よい流れじゃ、倹約の道を進め。'];
+  else{
+    dark=true;
+    const ct=catTotals(tx,ym),pt=catTotals(tx,pm);let top=null,td=0;
+    for(const n in ct){const d=ct[n]-(pt[n]||0);if(d>td){td=d;top=n;}}
+    say=['先月より ',b(yen(cur-prev)),' 多い。浪費の力に引かれているな…',top?'いちばん増えたのは「'+top+'」だ。':''];
+  }
+  const pic=h('div',{'aria-hidden':'true'});pic.innerHTML=dark?LORD:SAGE;
+  return h('section',{class:'card guide'+(dark?' dark':'')},pic.firstChild,
+    h('div',{},h('div',{class:'who'},dark?'浪費卿 // DARK SPENDER':'倹約の老師 // MASTER SAVER'),h('div',{class:'say'},say)));
+}
 function renderHome(view,tx){
   const mt=monthTotals(tx),ym=state.ym,cur=mt[ym]||0;
   const pm=addYm(ym,-1),py=addYm(ym,-12);
@@ -273,6 +350,7 @@ function renderHome(view,tx){
     h('div',{class:'label'},isNow?'今月の支出（今日まで）':'この月の支出'),
     h('div',{class:'big num'},h('small',{},'¥'),Math.round(cur).toLocaleString('ja-JP')),
     h('div',{class:'cmp'},cmpBox('先月とくらべて',cur,mt[pm]),cmpBox('去年の同じ月とくらべて',cur,mt[py]))));
+  view.append(guideCard(tx,mt));
 
   // カテゴリ別
   const ct=catTotals(tx,ym),pt=catTotals(tx,pm);
